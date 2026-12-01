@@ -92,8 +92,13 @@
     });
   };
 
-  function loadFromFirestore(headers, callback){
-    if(!currentUser){ if(callback) callback([]); return; }
+  function loadFromFirestore(headers, callback, errorCallback){
+    if(!currentUser){
+      var authError = new Error('ログイン状態を確認できません。再ログインしてください。');
+      if(errorCallback) errorCallback(authError);
+      else if(callback) callback([]);
+      return;
+    }
     db.collection(DB_COLLECTION)
       .where('createdBy', '==', currentUser.uid)
       .get()
@@ -113,7 +118,8 @@
       })
       .catch(function(err){
         console.error('Firestore load error:', err);
-        if(callback) callback([]);
+        if(errorCallback) errorCallback(err);
+        else if(callback) callback([]);
       });
   }
 

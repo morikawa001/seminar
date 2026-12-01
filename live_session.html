@@ -1367,9 +1367,10 @@
       '進行表講師紹介_INTRO_3',
       '進行表クロージング（選択）_CLOSING_1',
     ];
+    document.getElementById('olog').textContent = '> Firebase DBからデータを読み込み中...';
     FirebaseApp.loadFromFirestore(LIVE_HEADERS, function(rows){
       if(!rows.length){
-        document.getElementById('olog').textContent = '> DBにデータがありません。CSV/XLSXを読み込んでください。';
+        document.getElementById('olog').textContent = '> Firebase DBにこのアカウントのデータがありません。ログイン中のアカウントを確認してください。';
         return;
       }
       ST.headers = LIVE_HEADERS;
@@ -1380,6 +1381,12 @@
       const idxs=buildSelect();
       loadRow(idxs.length?idxs[0]:1);
       document.getElementById('olog').textContent = '> DBから' + rows.length + '件のデータを読み込みました。';
+    }, function(err){
+      const code = err && err.code ? ' (' + err.code + ')' : '';
+      const detail = err && err.message ? err.message : '詳細不明';
+      document.getElementById('olog').textContent = '> Firebase読込失敗' + code + ': ' + detail;
+      document.getElementById('pgSideStatus').textContent = 'Firebase読込失敗';
+      console.error('live_session Firebase load error:', err);
     });
   };
 

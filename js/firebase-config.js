@@ -112,6 +112,7 @@
           row.__docId = doc.id;
           row._order = data._order;
           row.updatedAt = data.updatedAt || '';
+          row.createdAt = data.createdAt || '';
           rows.push(row);
         });
         if(callback) callback(rows);

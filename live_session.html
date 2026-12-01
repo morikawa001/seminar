@@ -1311,6 +1311,30 @@
     return idxs.map(e=>e.i);
   }
 
+  function latestRowsByNo(rows){
+    const latestByNo = new Map();
+    const unnumbered = [];
+    function versionTime(row){
+      const value = row.updatedAt || row.createdAt || '';
+      if(value && typeof value.toDate === 'function') return value.toDate().getTime();
+      const time = Date.parse(String(value));
+      return Number.isNaN(time) ? 0 : time;
+    }
+    rows.forEach(function(row){
+      const no = String(row[LBL.no] || '').trim();
+      if(!no){ unnumbered.push(row); return; }
+      const previous = latestByNo.get(no);
+      const currentTime = versionTime(row);
+      const previousTime = previous ? versionTime(previous) : -1;
+      const sameTimeNewerDoc = previous && currentTime === previousTime &&
+        String(row.__docId || '') > String(previous.__docId || '');
+      if(!previous || currentTime > previousTime || sameTimeNewerDoc){
+        latestByNo.set(no, row);
+      }
+    });
+    return Array.from(latestByNo.values()).concat(unnumbered);
+  }
+
   document.getElementById('dataFile').addEventListener('change', async function(e){
     const file=e.target.files[0];
     if(!file)return;
@@ -1373,6 +1397,7 @@
         document.getElementById('olog').textContent = '> Firebase DBにこのアカウントのデータがありません。ログイン中のアカウントを確認してください。';
         return;
       }
+      rows = latestRowsByNo(rows);
       ST.headers = LIVE_HEADERS;
       ST.rows = [LIVE_HEADERS].concat(rows.map(function(r){
         return LIVE_HEADERS.map(function(h){ return r[h] || ''; });
